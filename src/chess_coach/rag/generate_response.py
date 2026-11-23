@@ -4,7 +4,7 @@ from google import genai
 
 load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 
-GEMINI_MODEL = "gemini-3.6-flash"
+GEMINI_MODEL = "gemini-3.5-flash"
 
 
 # ════════════════════════════════════════════════════════════════════
@@ -28,26 +28,21 @@ def _init_model():
 # ════════════════════════════════════════════════════════════════════
 # Prompt builder
 # ════════════════════════════════════════════════════════════════════
+def _build_prompt(query: str, pattern: str, chunks: list[dict]) -> str:
+    context = "\n\n".join(chunk["text"] for chunk in chunks)
 
-def _build_prompt(pattern: str, chunks: list[dict]) -> str:
-    """
-    Builds the prompt to send to Gemini.
-    Combines the retrieved chunks into a context block, then asks
-    Gemini to explain the pattern to a chess student.
+    if pattern == "unknown":
+        position_note = "The user's current position is not recognized yet by our system."
+    else:
+        position_note = f"The user is currently facing a {pattern} endgame position."
 
-    `pattern` is one of: "lucena", "philidor", "opposition", "queen_vs_king"
-    `chunks`  is the list of dicts returned by retrieve(), each with a "text" key.
-
-    Hint: join the chunk texts with "\n\n" to separate them.
-          Then build a prompt like:
-              "You are a chess coach. Using only the context below, explain
-               the {pattern} endgame technique to a beginner chess student.
-               Context: ..."
-    """
-    context = "\n\n".join(chunk["text"] for chunk in chunks)  # TODO: join chunk texts
-    prompt  = f"You are a chess coach. Using only the context below, explain the {pattern} endgame technique to a beginner chess student, Context: {context}" 
-    
-    # TODO: build the full prompt string
+    prompt = (
+        f"You are a chess coach.\n\n"
+        f"{position_note}\n\n"
+        f"User query: {query}\n\n"
+        f"Using only the context below, answer the user's query.\n\n"
+        f"Context:\n{context}"
+    )
     return prompt
 
 
@@ -55,7 +50,7 @@ def _build_prompt(pattern: str, chunks: list[dict]) -> str:
 # Generation
 # ════════════════════════════════════════════════════════════════════
 
-def generate_response(pattern: str, chunks: list[dict]) -> str:
+def generate_response(query:str, pattern: str, chunks: list[dict]) -> str:
     """
     Takes a pattern name and the retrieved chunks,
     builds a prompt, calls Gemini, and returns the explanation as a string.
@@ -64,7 +59,7 @@ def generate_response(pattern: str, chunks: list[dict]) -> str:
           The text is at response.text
     """
     client    = _init_model()
-    prompt   = _build_prompt(pattern, chunks)
+    prompt   = _build_prompt(query,pattern, chunks)
     
     response = client.models.generate_content(
         model=GEMINI_MODEL,
@@ -85,8 +80,8 @@ if __name__ == "__main__":
     index, documents = load_index()
 
     pattern = "lucena"
-    query   = f"how to win a {pattern} position"
+    query   = f"how to win a this position"
     chunks  = retrieve(query, index, documents, model_embed, top_k=3)
 
-    explanation = generate_response(pattern, chunks)
+    explanation = generate_response(query,pattern, chunks)
     print(explanation)

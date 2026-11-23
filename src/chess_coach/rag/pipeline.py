@@ -37,7 +37,7 @@ def build_pipeline():
     return model, index, documents
 
 
-def explain(fen: str, model, index, documents, top_k: int = 3) -> str:
+def explain(query:str, fen: str, model, index, documents, top_k: int = 3) -> str:
     """
     Full pipeline: FEN string → natural language explanation.
 
@@ -50,18 +50,18 @@ def explain(fen: str, model, index, documents, top_k: int = 3) -> str:
 
     TODO: step 1 — call classify(fen)
     TODO: step 2 — handle the "unknown" case
-    TODO: step 3 — build the query string
     TODO: step 4 — call retrieve()
     TODO: step 5 — call generate_response() and return the result
     """
     pattern = classify(fen)  # TODO
 
     if pattern == "unknown":  # TODO
-        return "No known endgame pattern detected in this position."
-
-    query  = f"How to win a {pattern} position in chess"  # TODO
-    chunks = retrieve(query,index,documents,model,top_k) # TODO
-    return generate_response(pattern,chunks)   # TODO
+        chunks = [{"text":"No context available, because it's an unknown pattern"}]
+    else :
+        chunks = retrieve(query,index,documents,model,top_k) # TODO
+    
+    
+    return generate_response(query,pattern,chunks)   # TODO
 
 
 # ── Quick test ───────────────────────────────────────────────────────
@@ -70,5 +70,5 @@ if __name__ == "__main__":
     test_fen = "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1"
 
     model, index, documents = build_pipeline()
-    explanation = explain(test_fen, model, index, documents)
+    explanation = explain("how to win this position",test_fen, model, index, documents) #The query now is independent, it doesn't depend on the pattrn
     print(explanation)
