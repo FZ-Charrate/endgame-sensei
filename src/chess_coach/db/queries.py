@@ -50,6 +50,27 @@ def get_games_by_policy(policy: str) -> list:
     return results
 
 
+#This function is needed in the training loop to determin the game number to add to it, since we'll be traning our agents many times we need to keeo track
+def get_last_game_number(policy: str) -> int:
+    conn = get_connection()
+    cur = conn.cursor()
+
+    # TODO: SELECT MAX(game_number) FROM games WHERE policy = %s
+    #       use (policy,) as the value tuple
+
+    cur.execute("SELECT MAX(game_number) FROM games WHERE policy = %s", (policy,))
+
+    result = cur.fetchone()
+    conn.close()
+
+    # TODO: return result[0] if result[0] is not None, else return 0
+    #       (MAX returns None when the table is empty)
+
+    if result[0] is not None :
+        return result[0]
+    return 0 #empty table
+
+
 if __name__ == "__main__":
     # Quick test — insert one fake game and read it back
     conn = get_connection()

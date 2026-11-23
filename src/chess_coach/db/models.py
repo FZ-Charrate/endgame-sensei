@@ -47,6 +47,16 @@ def create_tables():
                 played_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );""")
 
+    cursor.execute("""CREATE TABLE IF NOT EXISTS eval_results (
+                    id          SERIAL PRIMARY KEY,
+                    games_before_eval INTEGER NOT NULL,
+                    policy      TEXT    NOT NULL,
+                    wins         INTEGER,
+                    draws       INTEGER,
+                    losses       INTEGER,
+                    evaluated_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );""")
+
     conn.commit() #This saves changes, u need to commit after each execution that changes smthng (rg: creating a table) but for example for SELECT, we don't need to commit, no changes were made
 
     conn.close()
