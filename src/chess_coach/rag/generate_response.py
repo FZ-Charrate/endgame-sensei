@@ -81,7 +81,7 @@ if __name__ == "__main__":
 
     pattern = "lucena"
     query   = f"how to win a this position"
-    chunks  = retrieve(query, index, documents, model_embed, top_k=3)
+    chunks  = retrieve(query,pattern, index, documents, model_embed, top_k=3)
 
     explanation = generate_response(query,pattern, chunks)
     print(explanation)

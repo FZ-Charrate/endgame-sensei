@@ -29,7 +29,7 @@ def load_index():
 # Retrieval
 # ════════════════════════════════════════════════════════════════════
 
-def retrieve(query: str, index, documents: list, model, top_k: int = 3) -> list[dict]:
+def retrieve(query: str,pattern:str, index, documents: list, model, top_k: int = 3) -> list[dict]:
     """
     Given a query string, returns the top_k most relevant chunks.
 
@@ -45,7 +45,8 @@ def retrieve(query: str, index, documents: list, model, top_k: int = 3) -> list[
           indices is a 2D array: take indices[0] to get the flat list.
     """
     # TODO: embed the query
-    query_vector = model.encode(query)
+    pattern_aware_query = query + f", The pattren of this game is {pattern}" #Because the uer query might never contain the actual position which makes it hard to retrive relevant chuncks
+    query_vector = model.encode(pattern_aware_query)
 
     # TODO: reshape to (1, dim) and cast to float32
     dim   = query_vector.shape[0]
@@ -72,7 +73,7 @@ if __name__ == "__main__":
     index, documents = load_index()
 
     query = "how to win a Lucena position"
-    results = retrieve(query, index, documents, model, top_k=3)
+    results = retrieve(query,"lucena", index, documents, model, top_k=3)
 
     print(f"Top 3 chunks for: '{query}'\n")
     for i, r in enumerate(results):

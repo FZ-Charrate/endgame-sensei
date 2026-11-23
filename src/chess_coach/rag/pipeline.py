@@ -58,7 +58,7 @@ def explain(query:str, fen: str, model, index, documents, top_k: int = 3) -> str
     if pattern == "unknown":  # TODO
         chunks = [{"text":"No context available, because it's an unknown pattern"}]
     else :
-        chunks = retrieve(query,index,documents,model,top_k) # TODO
+        chunks = retrieve(query,pattern,index,documents,model,top_k) # TODO
     
     
     return generate_response(query,pattern,chunks)   # TODO
