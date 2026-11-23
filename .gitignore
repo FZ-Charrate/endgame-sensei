@@ -216,3 +216,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+#Data 
+src/chess_coach/rag/corpus/
+
+#Personal files 
+what_to_do_next.txt
