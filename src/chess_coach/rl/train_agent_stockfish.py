@@ -10,8 +10,20 @@ import tensorflow as tf
 from tensorflow.keras import layers, Model
 import random
 
+
+
+
+
+import os
+from chess_coach.db.connection import get_connection
+from chess_coach.db.queries    import insert_game, get_last_game_number
+from chess_coach.engine.pattern_classifier import classify
+
 from ..engine.chess_engine import ChessEngine, stockfish_policy
 
+
+ACTOR_WEIGHTS_PATH  = "actor_stockfish.weights.h5"  
+CRITIC_WEIGHTS_PATH = "critic_stockfish.weights.h5"
 
 # ════════════════════════════════════════════════════════════════════
 # TODO : set the path to your Stockfish binary
@@ -22,7 +34,7 @@ from ..engine.chess_engine import ChessEngine, stockfish_policy
 
 
 
-STOCKFISH_PATH = ...  # TODO: replace ... with the path string
+
 STOCKFISH_PATH = r"C:\Users\pc\Downloads\stockfish-windows-x86-64-universal\stockfish\stockfish-windows-x86-64-universal.exe"
 
 # How long (in seconds) Stockfish is allowed to think per move.
@@ -31,20 +43,7 @@ STOCKFISH_PATH = r"C:\Users\pc\Downloads\stockfish-windows-x86-64-universal\stoc
 STOCKFISH_TIME_LIMIT = 0.01
 
 
-# ════════════════════════════════════════════════════════════════════
-# Stockfish helper
-# ════════════════════════════════════════════════════════════════════
 
-def stockfish_move(sf_engine: chess.engine.SimpleEngine, board: chess.Board) -> chess.Move:
-    """
-    Asks the running Stockfish engine to pick a move on `board`.
-    Uses a fixed time budget so training doesn't stall.
-
-    # TODO: nothing to change here — just call this wherever
-    #       random_policy() was called in the random version.
-    """
-    result = sf_engine.play(board, chess.engine.Limit(time=STOCKFISH_TIME_LIMIT))
-    return result.move
 
 
 # ════════════════════════════════════════════════════════════════════
@@ -265,7 +264,7 @@ def evaluate(actor, num_games=50):
             else:
                 # TODO: replace the line below with a Stockfish move
                 #       move = stockfish_move(sf_engine, engine.get_board())
-                move = stockfish_move(sf_engine, engine.get_board())
+                move = stockfish_policy(sf_engine, engine.get_board())
 
             engine.push(move)
             move_count += 1
@@ -298,6 +297,8 @@ def run_training(
     gamma:      float = 0.99,
     actor_lr:   float = 1e-4,
     critic_lr:  float = 1e-3,
+    db_conn=None,
+    start_game: int = 0
 ) -> list:
 
     actor_optimizer  = tf.keras.optimizers.Adam(learning_rate=actor_lr)
@@ -317,6 +318,9 @@ def run_training(
             fen = generate_endgame_fen()
         except RuntimeError:
             continue
+
+        pattern = classify(fen)   # TODO: classify the starting position
+        moves_played = []         # TODO: empty list — will collect every move as a string
         engine = ChessEngine(fen=fen)
 
         while not engine.is_game_over():
@@ -324,8 +328,9 @@ def run_training(
             if engine.get_board().turn != agent_color:
                 # TODO: replace the line below with a Stockfish move
                 #       engine.push(stockfish_move(sf_engine, engine.get_board()))
-                move = stockfish_move(sf_engine,engine.get_board())
+                move = stockfish_policy(sf_engine,engine.get_board())
                 engine.push(move)
+                moves_played.append(str(move))  # TODO: append str(move) to moves_played
                 continue
 
             s_board     = engine.get_board().copy()
@@ -349,6 +354,7 @@ def run_training(
             q_sa = critic.get_q_value(s_board, chosen_move)
 
             engine.push(chosen_move)
+            moves_played.append(str(chosen_move))
             board_after_agent = engine.get_board().copy()
 
             if engine.is_game_over():
@@ -359,7 +365,9 @@ def run_training(
             else:
                 # TODO: replace the line below with a Stockfish move
                 #       engine.push(stockfish_move(sf_engine, engine.get_board()))
-                engine.push(stockfish_move(sf_engine, engine.get_board()))
+                sf_move = stockfish_policy(sf_engine, engine.get_board())
+                engine.push(sf_move)
+                moves_played.append(str(sf_move))
                 board_after_opp = engine.get_board().copy()
 
                 reward = engine.get_reward(s_board, board_after_agent, board_after_opp,
@@ -421,9 +429,22 @@ def run_training(
             wins, draws, losses = evaluate(actor)
             evaluation_results.append((wins, draws, losses))
 
+
+        #end of game loging:
+        
+
+        if db_conn is not None:
+            insert_game(db_conn, start_game + game_idx + 1, "stockfish", fen,
+                " ".join(moves_played), result, color_name, pattern)
+
+
     # TODO: close the Stockfish process when training is done
     #       sf_engine.quit()
     sf_engine.quit()
+
+    #Finally save the weights
+    actor.model.save_weights(ACTOR_WEIGHTS_PATH)
+    critic.model.save_weights(CRITIC_WEIGHTS_PATH)
 
     return evaluation_results
 
@@ -431,7 +452,36 @@ def run_training(
 def main():
     actor  = Actor()
     critic = Critic()
-    run_training(actor, critic, num_games=1000)
+
+    # TODO: if ACTOR_WEIGHTS_PATH exists (use os.path.exists()),
+    #       load weights: actor.model.load_weights(ACTOR_WEIGHTS_PATH)
+    #       same for critic
+
+    if os.path.exists(ACTOR_WEIGHTS_PATH) :
+        actor.model.load_weights(ACTOR_WEIGHTS_PATH)
+
+    if os.path.exists(CRITIC_WEIGHTS_PATH) :
+        critic.model.load_weights(CRITIC_WEIGHTS_PATH)
+
+
+
+    # TODO: open a DB connection with get_connection()
+    db_conn = get_connection()
+    # TODO: get last game number: start_game = get_last_game_number("random")
+
+    start_game = get_last_game_number("stockfish")
+    # TODO: print how many games were already played (so you know you're resuming)
+    print(f"Games played for stockfish policy so far : {start_game}")
+
+    run_training(actor, critic, num_games=1000,
+                 db_conn=db_conn,        # TODO: pass the connection
+                 start_game=start_game)     # TODO: pass start_game
+
+
+    db_conn.close()
+
+    # TODO: close the DB connection
+
 
 
 if __name__ == "__main__":

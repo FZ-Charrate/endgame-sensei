@@ -9,7 +9,17 @@ import tensorflow as tf
 from tensorflow.keras import layers, Model
 import random
 
+
+import os
+from chess_coach.db.connection import get_connection
+from chess_coach.db.queries    import insert_game, get_last_game_number
+from chess_coach.engine.pattern_classifier import classify
+
 from ..engine.chess_engine import ChessEngine, random_policy
+
+
+ACTOR_WEIGHTS_PATH  = "actor_random.weights.h5"   # "actor_stockfish" for the other file
+CRITIC_WEIGHTS_PATH = "critic_random.weights.h5"
 
 
 class Critic:
@@ -453,6 +463,8 @@ def run_training(
     gamma: float = 0.99,
     actor_lr: float = 1e-4,
     critic_lr: float = 1e-3,
+    db_conn=None,
+    start_game: int = 0
 ) -> None:
     """
     TD actor-critic training loop.
@@ -486,6 +498,9 @@ def run_training(
             fen = generate_endgame_fen()
         except RuntimeError:
             continue
+
+        pattern = classify(fen)   # TODO: classify the starting position
+        moves_played = []         # TODO: empty list — will collect every move as a string
         engine = ChessEngine(fen=fen)
 
         while not engine.is_game_over():
@@ -494,7 +509,9 @@ def run_training(
             #    start of a game where the agent plays black), let the
             #    opponent move and re-enter the loop. ────────────────────────
             if engine.get_board().turn != agent_color:
-                engine.push(random_policy(engine.get_board()))
+                rd_move = random_policy(engine.get_board())
+                engine.push(rd_move)
+                moves_played.append(str(rd_move))
                 continue
 
             # ── s : snapshot of the board before the agent's move ────────────
@@ -527,6 +544,7 @@ def run_training(
 
             # ── Apply the agent's move; capture the resulting board ──────────
             engine.push(chosen_move)
+            moves_played.append(str(chosen_move))
             board_after_agent = engine.get_board().copy()
 
             # ── Opponent's reply (or game ends right here) ────────────────────
@@ -537,7 +555,10 @@ def run_training(
                 td_target = reward  # terminal: γ · V(s') = 0
 
             else:
-                engine.push(random_policy(engine.get_board()))
+                opp_move = random_policy(engine.get_board())
+                engine.push(opp_move)
+                moves_played.append(str(opp_move))
+
                 board_after_opp = engine.get_board().copy()
 
                 reward = engine.get_reward(s_board, board_after_agent, board_after_opp,
@@ -614,22 +635,58 @@ def run_training(
         result = engine.get_board().result()
         color_name = "white" if agent_color == chess.WHITE else "black"
         print(f"Game {game_idx + 1:>5}/{num_games}  agent={color_name}  result={result}")
+
+        #end of game loging:
+                
+        
+        if db_conn is not None:
+            insert_game(db_conn, start_game + game_idx + 1, "random", fen,
+                " ".join(moves_played), result, color_name, pattern)
+            
         #evaluate with new games every 100 games to see if the agent is improving
         if (game_idx + 1) % 100 == 0:
             wins, draws, losses = evaluate(actor)
             evaluation_results.append((wins, draws, losses))
 
+    #Finally save the weights
+    actor.model.save_weights(ACTOR_WEIGHTS_PATH)
+    critic.model.save_weights(CRITIC_WEIGHTS_PATH)
+
     return evaluation_results 
 
 
 def main():
-    """
-    Entry point for training the actor-critic agent. Instantiates the
-    Actor and Critic, then runs the training loop.
-    """
     actor  = Actor()
     critic = Critic()
-    run_training(actor, critic, num_games=1000)
+
+    # TODO: if ACTOR_WEIGHTS_PATH exists (use os.path.exists()),
+    #       load weights: actor.model.load_weights(ACTOR_WEIGHTS_PATH)
+    #       same for critic
+
+    if os.path.exists(ACTOR_WEIGHTS_PATH) :
+        actor.model.load_weights(ACTOR_WEIGHTS_PATH)
+
+    if os.path.exists(CRITIC_WEIGHTS_PATH) :
+        critic.model.load_weights(CRITIC_WEIGHTS_PATH)
+
+
+
+    # TODO: open a DB connection with get_connection()
+    db_conn = get_connection()
+    # TODO: get last game number: start_game = get_last_game_number("random")
+
+    start_game = get_last_game_number("random")
+    # TODO: print how many games were already played (so you know you're resuming)
+    print(f"Games played for random policy so far : {start_game}")
+
+    run_training(actor, critic, num_games=1000,
+                 db_conn=db_conn,        # TODO: pass the connection
+                 start_game=start_game)     # TODO: pass start_game
+
+
+    db_conn.close()
+
+    # TODO: close the DB connection
 
 
 

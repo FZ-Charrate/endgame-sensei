@@ -155,7 +155,7 @@ def random_policy(board):
     return random.choice(legal_moves)
 
 
-def stockfish_policy(board, engine, time_limit=0.1):
+def stockfish_policy(engine, board, time_limit=0.1):
     """
     Asks a real Stockfish engine for its best move.
 
