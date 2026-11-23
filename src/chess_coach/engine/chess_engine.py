@@ -155,7 +155,7 @@ def random_policy(board):
     return random.choice(legal_moves)
 
 
-def stockfish_policy(board, engine_path, time_limit=0.1):
+def stockfish_policy(board, engine, time_limit=0.1):
     """
     Asks a real Stockfish engine for its best move.
 
@@ -167,9 +167,8 @@ def stockfish_policy(board, engine_path, time_limit=0.1):
     an already-open `engine` object instead of a path, so it's opened once
     outside the game loop and reused across moves.
     """
-    with chess.engine.SimpleEngine.popen_uci(engine_path) as engine:
-        result = engine.play(board, chess.engine.Limit(time=time_limit))
-        return result.move
+    result = engine.play(board, chess.engine.Limit(time=time_limit))
+    return result.move  # engine stays open
 
 
 def rl_policy(board, agent, epsilon=0.1):
