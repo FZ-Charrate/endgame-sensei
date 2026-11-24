@@ -54,8 +54,10 @@ def create_tables():
                     wins         INTEGER,
                     draws       INTEGER,
                     losses       INTEGER,
-                    evaluated_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    evaluated_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    hyperparams TEXT
                 );""")
+
 
     conn.commit() #This saves changes, u need to commit after each execution that changes smthng (rg: creating a table) but for example for SELECT, we don't need to commit, no changes were made
 

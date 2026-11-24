@@ -16,7 +16,7 @@ import random
 
 import os
 from chess_coach.db.connection import get_connection
-from chess_coach.db.queries    import insert_game, get_last_game_number
+from chess_coach.db.queries    import insert_game, get_last_game_number, insert_eval
 from chess_coach.engine.pattern_classifier import classify
 
 from ..engine.chess_engine import ChessEngine, stockfish_policy
@@ -428,6 +428,13 @@ def run_training(
         if (game_idx + 1) % 100 == 0:
             wins, draws, losses = evaluate(actor)
             evaluation_results.append((wins, draws, losses))
+            # TODO: build a hyperparams dict with gamma, actor_lr, critic_lr, num_games
+            #       add frozen_update_freq for rl, stockfish_time_limit for stockfish
+            hyperparams = {"gamma": gamma, "actor_lr": actor_lr, "critic_lr":critic_lr, "num_games": num_games, "stockfish_time_limit": STOCKFISH_TIME_LIMIT }  # TODO: fill it
+
+            # TODO: call insert_eval(db_conn, policy, game_idx+1+start_game, wins, draws, losses, hyperparams)
+            if db_conn is not None:
+                insert_eval(db_conn, "stockfish", game_idx+1+start_game, wins, draws, losses, hyperparams)  # TODO
 
 
         #end of game loging:

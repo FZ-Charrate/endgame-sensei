@@ -5,6 +5,7 @@
 # Called by the training loop to log each game.
 
 from chess_coach.db.connection import get_connection
+import json 
 
 
 def insert_game(conn, game_number: int, policy: str, fen: str,
@@ -69,6 +70,28 @@ def get_last_game_number(policy: str) -> int:
     if result[0] is not None :
         return result[0]
     return 0 #empty table
+
+
+
+
+
+
+
+
+def insert_eval(conn, policy: str, games_before_eval: int,
+                wins: int, draws: int, losses: int, hyperparams: dict):
+    cursor = conn.cursor()
+
+    # TODO: serialize hyperparams dict to a JSON string with json.dumps()
+    hyperparams_str = json.dumps(hyperparams)  # TODO
+
+    # TODO: INSERT INTO eval_results (policy, games_before_eval, wins, draws, losses, hyperparams)
+    #       VALUES (%s, %s, %s, %s, %s, %s)
+    query  = """INSERT INTO eval_results (policy, games_before_eval, wins, draws, losses, hyperparams)
+    VALUES (%s, %s, %s, %s, %s, %s)"""  # TODO
+    values = (policy, games_before_eval,wins,draws, losses, hyperparams_str)  # TODO (6 values, hyperparams_str last)
+    cursor.execute(query, values)
+    conn.commit()
 
 
 if __name__ == "__main__":
