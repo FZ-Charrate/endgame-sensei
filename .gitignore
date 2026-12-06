@@ -222,3 +222,6 @@ src/chess_coach/rag/corpus/
 
 #Personal files 
 what_to_do_next.txt
+
+# weights
+src/chess_coach/rl/weights/

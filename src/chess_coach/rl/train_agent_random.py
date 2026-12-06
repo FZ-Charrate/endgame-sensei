@@ -20,8 +20,8 @@ from ..engine.chess_engine import ChessEngine, random_policy
 import json
 
 
-ACTOR_WEIGHTS_PATH  = "actor_random.weights.h5"   # "actor_stockfish" for the other file
-CRITIC_WEIGHTS_PATH = "critic_random.weights.h5"
+ACTOR_WEIGHTS_PATH  = r"chess_coach/rl/weights/actor_random.weights.h5"   # "actor_stockfish" for the other file
+CRITIC_WEIGHTS_PATH = r"chess_coach/rl/weights/critic_random.weights.h5"
 
 
 class Critic:

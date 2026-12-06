@@ -20,8 +20,8 @@ from ..engine.chess_engine import ChessEngine, random_policy
 # actor_frozen.select_move() → the self-play opponent during training
 # rl_policy is NOT imported — it's not used here for now
 
-ACTOR_WEIGHTS_PATH  = "actor_rl.weights.h5"
-CRITIC_WEIGHTS_PATH = "critic_rl.weights.h5"
+ACTOR_WEIGHTS_PATH  = r"chess_coach/rl/weights/actor_rl.weights.h5"
+CRITIC_WEIGHTS_PATH = r"chess_coach/rl/weights/critic_rl.weights.h5"
 
 # How often (in games) to update the frozen opponent to match the current actor.
 # Too low  → opponent changes too fast, training becomes unstable.

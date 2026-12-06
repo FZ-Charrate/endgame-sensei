@@ -9,6 +9,8 @@ import numpy as np
 import tensorflow as tf
 from tensorflow.keras import layers, Model
 import random
+from dotenv import load_dotenv
+import os
 
 
 
@@ -22,8 +24,8 @@ from chess_coach.engine.pattern_classifier import classify
 from ..engine.chess_engine import ChessEngine, stockfish_policy
 
 
-ACTOR_WEIGHTS_PATH  = "actor_stockfish.weights.h5"  
-CRITIC_WEIGHTS_PATH = "critic_stockfish.weights.h5"
+ACTOR_WEIGHTS_PATH  = r"chess_coach/rl/weights/actor_stockfish.weights.h5"  
+CRITIC_WEIGHTS_PATH = r"chess_coach/rl/weights/critic_stockfish.weights.h5"
 
 # ════════════════════════════════════════════════════════════════════
 # TODO : set the path to your Stockfish binary
@@ -34,8 +36,8 @@ CRITIC_WEIGHTS_PATH = "critic_stockfish.weights.h5"
 
 
 
-
-STOCKFISH_PATH = r"C:\Users\pc\Downloads\stockfish-windows-x86-64-universal\stockfish\stockfish-windows-x86-64-universal.exe"
+load_dotenv()
+STOCKFISH_PATH = os.getenv("STOCKFISH_PATH")
 
 # How long (in seconds) Stockfish is allowed to think per move.
 # 0.01 → ~10 ms per move → fast training but still much stronger than random.

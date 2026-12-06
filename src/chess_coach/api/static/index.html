@@ -1,0 +1,103 @@
+<!-- This is the html for the main user page.
+ Has the chessboard, policy selector, color selector, the query box for RAG explanations, and the pattern classifier result.-->
+
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Endgame Sensei</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <span class="site-logo">Endgame Sensei</span>
+        <a class="nav-link" href="admin.html">Admin</a>
+    </header>
+
+    <main class="layout">
+
+        <!-- ── Left: chess board ── -->
+        <section class="board-section">
+            <div id="board"></div>
+
+            <div class="move-log" id="moveLog">
+                <span class="move-log-empty">Game moves will appear here</span>
+            </div>
+        </section>
+
+        <!-- ── Right: controls + coaching ── -->
+        <aside class="side-section">
+
+            <!-- Game setup — shown before game starts -->
+            <div class="panel" id="panelSetup">
+                <h2 class="panel-title">New game</h2>
+
+                <div class="field-group">
+                    <label class="field-label" for="policySelect">Agent</label>
+                    <select class="field-select" id="policySelect">
+                        <option value="random">Random</option>
+                        <option value="stockfish">Stockfish</option>
+                        <option value="rl">Self-play (RL)</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Play as</label>
+                    <div class="toggle-row">
+                        <button class="toggle-btn active" id="btnWhite" onclick="selectColor('white')">White</button>
+                        <button class="toggle-btn"        id="btnBlack" onclick="selectColor('black')">Black</button>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="startGame()">Start game</button>
+            </div>
+
+            <!-- Game info — shown during game -->
+            <div class="panel hidden" id="panelGame">
+                <div class="stat-row">
+                    <span class="stat-label">Pattern</span>
+                    <span class="stat-value mono" id="patternDisplay">—</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Turn</span>
+                    <span class="stat-value" id="turnDisplay">—</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Agent move</span>
+                    <span class="stat-value mono accent" id="agentMoveDisplay">—</span>
+                </div>
+                <button class="btn-ghost" onclick="resetGame()">New game</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Coaching panel — always visible -->
+            <div class="panel">
+                <h2 class="panel-title">Ask the coach</h2>
+                <textarea
+                    class="field-textarea"
+                    id="queryInput"
+                    placeholder="e.g. How should I handle this king and pawn endgame?"
+                    rows="3"
+                ></textarea>
+                <button class="btn-secondary" onclick="askCoach()">Ask</button>
+
+                <div class="response-box hidden" id="responseBox">
+                    <p class="response-text" id="responseText"></p>
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
