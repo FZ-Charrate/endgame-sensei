@@ -76,11 +76,12 @@ pip install -r requirements.txt
 
 ### 2. Configure environment variables
 
-The project reads two `.env` files. Copy the examples and fill them in:
+The project reads three `.env` files. Copy the examples and fill them in:
 
 ```bash
 cp src/chess_coach/db/.env.example  src/chess_coach/db/.env
 cp src/chess_coach/rag/.env.example src/chess_coach/rag/.env
+cp src/chess_coach/rl/.env.example  src/chess_coach/rl/.env
 ```
 
 `src/chess_coach/db/.env`
@@ -95,6 +96,11 @@ DB_PASSWORD=your_password
 `src/chess_coach/rag/.env`
 ```env
 GEMINI_API_KEY=your_gemini_api_key
+```
+
+`src/chess_coach/rl/.env` (only needed to train the Stockfish agent)
+```env
+STOCKFISH_PATH=/path/to/stockfish
 ```
 
 ### 3. Create the database tables
@@ -118,7 +124,7 @@ The script is safe to run more than once (`CREATE TABLE IF NOT EXISTS`).
 
 ```bash
 python -m chess_coach.rl.train_agent_random      # vs a random opponent
-python -m chess_coach.rl.train_agent_stockfish   # vs Stockfish (set STOCKFISH_PATH first)
+python -m chess_coach.rl.train_agent_stockfish   # vs Stockfish (needs STOCKFISH_PATH in rl/.env)
 python -m chess_coach.rl.train_agent_rl          # self-play
 ```
 

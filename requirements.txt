@@ -1,3 +1,19 @@
+# Chess / RL
 chess
 numpy
 tensorflow
+gymnasium
+
+# RAG
+sentence-transformers
+faiss-cpu
+google-genai
+
+# API
+fastapi
+uvicorn[standard]
+pydantic
+
+# Database / config
+psycopg2-binary
+python-dotenv
