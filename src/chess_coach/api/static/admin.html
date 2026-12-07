@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Endgame Sensei — Admin</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <span class="site-logo">Endgame Sensei</span>
+        <a class="nav-link" href="index.html">← Back to game</a>
+    </header>
+
+    <main class="admin-layout">
+
+        <h1 class="admin-title">Training Dashboard</h1>
+
+        <!-- ── Learning curves ── -->
+        <section class="charts-grid">
+
+            <div class="chart-panel" id="panelRandom">
+                <div class="chart-header">
+                    <span class="chart-label">Random</span>
+                    <span class="chart-meta mono" id="metaRandom">—</span>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chartRandom"></canvas>
+                    <div class="empty-state hidden" id="emptyRandom">
+                        No training data yet.<br>Run <code>train.py --policy random</code> to generate data.
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-panel" id="panelStockfish">
+                <div class="chart-header">
+                    <span class="chart-label">Stockfish</span>
+                    <span class="chart-meta mono" id="metaStockfish">—</span>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chartStockfish"></canvas>
+                    <div class="empty-state hidden" id="emptyStockfish">
+                        No training data yet.<br>Run <code>train.py --policy stockfish</code> to generate data.
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-panel" id="panelRL">
+                <div class="chart-header">
+                    <span class="chart-label">Self-play (RL)</span>
+                    <span class="chart-meta mono" id="metaRL">—</span>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chartRL"></canvas>
+                    <div class="empty-state hidden" id="emptyRL">
+                        No training data yet.<br>Run <code>train.py --policy rl</code> to generate data.
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ── Games log ── -->
+        <section class="panel games-panel">
+            <div class="chart-header">
+                <span class="chart-label">Recent games</span>
+                <button class="btn-ghost" onclick="loadGames()">Refresh</button>
+            </div>
+            <div id="gamesTableWrap">
+                <div class="empty-state" id="emptyGames">Loading…</div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
